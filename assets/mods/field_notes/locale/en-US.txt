@@ -1,0 +1,2 @@
+hud.scene=Armour drill
+editor.title=Training map editor

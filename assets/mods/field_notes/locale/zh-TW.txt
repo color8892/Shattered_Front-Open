@@ -1,0 +1,2 @@
+hud.scene=裝甲車組訓練
+editor.title=訓練地圖編輯器

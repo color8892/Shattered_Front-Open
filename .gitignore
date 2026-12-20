@@ -1,0 +1,8 @@
+/target/
+/assets/base/vox/
+/assets/mods/paris/maps/
+__pycache__/
+*.pyc
+*.pdb
+*.exe
+.env

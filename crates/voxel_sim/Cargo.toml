@@ -1,0 +1,25 @@
+[package]
+license.workspace = true
+name = "voxel_sim"
+edition.workspace = true
+version.workspace = true
+
+[features]
+paris50 = []
+
+[dependencies]
+ron.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rapier3d.workspace = true
+lz4_flex.workspace = true
+voxel_shared = { path = "../voxel_shared" }
+glam.workspace = true
+rustc-hash.workspace = true
+dot_vox.workspace = true
+rayon.workspace = true
+libm.workspace = true
+
+[[bench]]
+name = "tick_30hz_bench"
+harness = false

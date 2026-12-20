@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel RTS · 瓶頸通行回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c161c;color:#e4eee9;font:15px system-ui,"Microsoft JhengHei",sans-serif}main{width:min(1120px,95vw);margin:3vh auto}header,section,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}small{font:bold 12px monospace;letter-spacing:2px;color:#80cfbe}h1{font-size:24px;margin:6px 0}p{margin:8px 0 14px;color:#aec3c7}button,select{font:inherit;background:#20343b;color:inherit;border:1px solid #42565b;border-radius:6px;padding:8px 14px;cursor:pointer}button:hover,button.sel{border-color:#74d9bc;color:#90f3d7}button#play{background:#89e1c0;color:#102729;font-weight:bold;min-width:76px}canvas{width:100%;display:block;margin:14px auto;border:1px solid #45595c;border-radius:8px}section{gap:7px}section button{flex:auto;font-size:14px}input{flex:1;accent-color:#83debb;min-width:100px}footer{margin-top:14px}output{font:14px monospace}b{color:#f5d188}#stats{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<header><div><small>VOXEL RTS &nbsp; / &nbsp; M0–04 &nbsp; / &nbsp; C</small><h1>炸牆與改道 · 局部回放</h1></div><div id="stats"></div></header>
+<p>每方 100 名步兵與 2 台測試車。圓點代表步兵，矩形代表坦克，白框車在第 61 步出發。亮線顯示最近的移動軌跡。</p>
+<section id="tabs"></section>
+<canvas width="1600" height="800" id="map"></canvas>
+<footer><button id="play">播放</button><input type="range" id="scrub" min="0" max="300" value="0" aria-label="模擬步數"><output id="clock"></output><select id="speed" aria-label="播放速度"><option value=".25">¼ 倍</option><option value=".5" selected>½ 倍</option><option value="1">原速</option><option value="2">2 倍</option></select></footer>
+<p id="desc"></p>
+<p>100 × 50 公尺測試區，虛線為區塊界線。這是 Rust 模擬輸出的逐步回放，為方便觀察，先遣單位移到牆邊，移速為測試值。尚未模擬單位間避讓，重疊時可見數量會減少。</p></main>
+<script>
+const trace=[/*TRACE*/];
+const get=id=>document.getElementById(id), ctx=get('map').getContext('2d');
+const labels=['初始','步兵缺口','擴成車道','封閉主路','全部封閉','重開替代路'];
+const notes=['主路被牆擋住，下方有替代路。','步兵可走 1.5 公尺缺口，先遣坦克往下方入口繞行。','缺口擴到 4.5 公尺，白框車開始通行。','主路重新封閉，下方替代路仍可通行。','兩條路都封閉，跨牆單位等待。已在目標側的單位仍可移動。','下方重新開放，等待中的單位恢復移動。'];
+let pos=0,running=false,prev=0;
+function jump(t){running=false;pos=t;draw()}
+labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>jump(i?1+(i-1)*60:0);get('tabs').appendChild(b)});
+function point(v){return [v%200*8+4,Math.floor(v%20000/200)*8+4]}
+function draw(){
+ const t=Math.floor(pos),stage=Math.ceil(t/60),[pending,blocked,moved,,actors]=trace[t];
+ const walls=trace[stage?1+(stage-1)*60:0][3];
+ get('stats').textContent='待更新 '+pending+' 區　移動 '+moved+'　受阻 '+blocked;
+ get('clock').textContent='T '+String(t).padStart(3,'0')+' / 300';
+ get('play').textContent=running?'暫停':t===300?'重播':'播放';get('scrub').value=t;
+ get('desc').textContent=notes[stage];
+ [...get('tabs').children].forEach((b,i)=>b.classList.toggle('sel',stage===i));
+ ctx.fillStyle='#142a31';ctx.fillRect(0,0,1600,800);
+ for(let i=0;i<1600;i+=40)for(let j=0;j<800;j+=40){ctx.fillStyle='#344850';ctx.fillRect(i,j,2,2)}
+ for(const z of [25,75]){ctx.fillStyle='#273e44';ctx.fillRect(0,z*8-40,1600,88)}
+ ctx.setLineDash([8,8]);ctx.strokeStyle='#578184';ctx.beginPath();
+ for(let x=400;x<1600;x+=400){ctx.moveTo(x,0);ctx.lineTo(x,800)}
+ ctx.moveTo(0,400);ctx.lineTo(1600,400);ctx.stroke();ctx.setLineDash([]);
+ for(const v of walls){const [x,y]=point(v);ctx.fillStyle='#cea870';ctx.fillRect(x-4,y-4,8,8);ctx.fillStyle='#ffe5a3';ctx.fillRect(x-4,y-4,2,8)}
+ ctx.font='bold 21px system-ui';ctx.fillStyle='#84d9ff';ctx.fillText('藍方  →',35,51);ctx.fillStyle='#ff9786';ctx.fillText('←  紅方',1465,51);
+ ctx.fillStyle='#c2d2ce';ctx.fillText('主路',705,132);ctx.fillText('替代路',680,532);
+ for(const i of [0,1,2,102,103,104]){
+  ctx.strokeStyle=i<102?'#66ccff99':'#ff998899';ctx.lineWidth=4;ctx.beginPath();
+  for(let k=Math.max(0,t-60);k<=t;k++)ctx.lineTo(...point(trace[k][4][i]));ctx.stroke()
+ }
+ actors.forEach((v,i)=>{const [x,y]=point(v),flow=Math.floor(v/20000);
+ ctx.fillStyle=flow<2?'#77d4ff':'#ff8e7e';ctx.strokeStyle='#11272d';ctx.lineWidth=1.5;
+ if(flow%2){ctx.strokeStyle=i%102===1?'#ffffff':'#0d1a1e';ctx.lineWidth=3;ctx.fillRect(x-21,y-12,42,24);ctx.strokeRect(x-21,y-12,42,24);ctx.fillStyle='#243844';ctx.fillRect(x-7,y-7,14,14);ctx.fillRect(x,y-2,flow<2?29:-29,4)}
+ else{ctx.beginPath();ctx.arc(x,y,i%102===2?6:4,0,Math.PI*2);ctx.fill();ctx.stroke()}
+ });
+}
+function step(now){if(!running)return;pos=Math.min(300,pos+Math.min(100,now-prev)*.03*Number(get('speed').value));prev=now;if(pos===300)running=false;draw();if(running)requestAnimationFrame(step)}
+get('scrub').oninput=e=>jump(Number(e.target.value));
+get('play').onclick=()=>{if(pos===300)pos=0;running=!running;prev=performance.now();draw();if(running)requestAnimationFrame(step)};
+draw()
+</script></html>

@@ -1,0 +1,7 @@
+(
+    format_version: 1,
+    language: "zh-TW",
+    edge_scroll: false,
+    follow: true,
+    training_map: "maps/training.vmap",
+)

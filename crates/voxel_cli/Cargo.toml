@@ -1,0 +1,11 @@
+[package]
+license.workspace = true
+default-run = "voxel_cli"
+name = "voxel_cli"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+voxel_shared = { path = "../voxel_shared" }
+voxel_sim = { path = "../voxel_sim" }
+serde_json.workspace = true

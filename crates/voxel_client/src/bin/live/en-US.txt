@@ -1,0 +1,16 @@
+VOXEL RTS    /    M0–03
+Urban test range
+Open field
+Voxels removed
+Tick
+CPU sim
+GPU draw
+Pending
+Width
+Manual
+Auto
+Click  Blast     WASD  Pan     Wheel  Zoom     Q / E  Rotate     Space  Auto     R  Reset     Home  Center     F1  HUD     Esc  Exit
+Click  Blast    WASD  Pan    Q / E  Rotate    R  Reset    F1  HUD
+VOXEL RTS    /    M0–07
+Urban battle
+Mint and amber teams     Circle  Infantry     Rectangle  Vehicle     Esc  Exit

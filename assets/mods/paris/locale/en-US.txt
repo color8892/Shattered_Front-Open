@@ -1,0 +1,3 @@
+hud.reserve_people=Infantry
+hud.battle_ours=Our units
+hud.battle_theirs=Spotted

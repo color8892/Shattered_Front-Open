@@ -1,0 +1,3 @@
+hud.reserve_people=步兵人數
+hud.battle_ours=友軍單位
+hud.battle_theirs=可見敵軍

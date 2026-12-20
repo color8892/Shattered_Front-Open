@@ -1,0 +1,11 @@
+[package]
+license.workspace = true
+name = "voxel_shared"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+ron.workspace = true
+serde.workspace = true
+glam.workspace = true
+bytemuck.workspace = true
